@@ -1,0 +1,191 @@
+﻿AR Pool Table - Easiest Start (Use This)
+========================================
+
+Copy/paste exactly one of these command lines into PowerShell.
+
+Daily start:
+powershell -ExecutionPolicy Bypass -File "C:\Users\Sales\Desktop\Personal\Codex\Pool Table Projection System\scripts\start_ar_pool.ps1"
+
+Fresh full recalibration:
+powershell -ExecutionPolicy Bypass -File "C:\Users\Sales\Desktop\Personal\Codex\Pool Table Projection System\scripts\start_ar_pool.ps1" -ResetCalibration -RunFullCalibration
+
+If your camera is not index 0, replace with `-Source 1` (or 2, 3, etc.).
+
+No typing option:
+Double-click `C:\Users\Sales\Desktop\Personal\Codex\Pool Table Projection System\START_AR_POOL.cmd`
+
+------------------------------------------------------------
+AR Pool Table - One-Line Start (Recommended)
+============================================
+
+Copy/paste only the command lines below into PowerShell (do not paste explanatory text).
+
+Use this single command for first run and daily startup (clean start):
+powershell -ExecutionPolicy Bypass -File "C:\Users\Sales\Desktop\Personal\Codex\Pool Table Projection System\scripts\clean_start_everything.ps1" -Source 0
+
+If preview is warped and you want a fresh recalibration:
+powershell -ExecutionPolicy Bypass -File "C:\Users\Sales\Desktop\Personal\Codex\Pool Table Projection System\scripts\clean_start_everything.ps1" -Source 0 -ResetCalibration -RunFullCalibration
+
+If your camera is not index 0, replace `-Source 0` with the correct index.
+
+AR Pool Table - Micro-Step Instructions (Windows + UE 5.3)
+=========================================================
+
+Repository path:
+C:\Users\Sales\Desktop\Personal\Codex\Pool Table Projection System
+
+This guide is written as exact startup steps for first use and daily use.
+
+------------------------------------------------------------
+PART 1: One-Time Setup (Do this once)
+------------------------------------------------------------
+
+1) Open PowerShell in the project folder.
+
+2) Create virtual environment:
+   python -m venv .venv
+
+3) Install Python dependencies into the venv:
+   .\.venv\Scripts\python.exe -m pip install --upgrade pip
+   .\.venv\Scripts\python.exe -m pip install -e .
+
+4) Confirm Unreal 5.3 path exists:
+   C:\Program Files\Epic Games\UE_5.3
+
+5) Build Unreal plugin + generate base assets (one command):
+   powershell -ExecutionPolicy Bypass -File .\scripts\bootstrap_unreal.ps1
+
+6) Bootstrap result (automatic):
+   - Starter map is created: /Game/ARPool/Maps/L_ARPoolProjection
+   - AARPoolVisualizerActor is spawned in that map
+   - ThemeParameterCollection is assigned: /Game/ARPool/MPC_ARPoolTheme
+   - Default maps are set to L_ARPoolProjection
+
+7) Open Unreal project:
+   .\scripts\run_unreal.ps1
+
+8) Optional visual tuning in Unreal Editor:
+   - Open map: /Game/ARPool/Maps/L_ARPoolProjection
+   - Select AARPoolVisualizerActor
+   - Assign Niagara systems (if not already assigned):
+     BallTrailSystem, BallRippleSystem, PocketCelebrationSystem
+   - Save the level
+
+------------------------------------------------------------
+PART 2: Camera + Projector Physical Setup
+------------------------------------------------------------
+
+1) Camera:
+   - Fixed mount at roughly 30 degrees from one end rail.
+   - Entire table + all 6 pockets must be visible.
+   - No wobble.
+
+2) Projector:
+   - 1080p or better.
+   - Image fully covers playable cloth area.
+
+3) Edit config if needed:
+   File: configs\default.yaml
+   - camera.source (0 for default USB camera)
+   - camera.width/height/fps
+   - projector.width/height
+
+------------------------------------------------------------
+PART 3: First Calibration Session
+------------------------------------------------------------
+
+1) Start CV runtime with preview:
+   powershell -ExecutionPolicy Bypass -File .\scripts\run_cv.ps1
+
+2) Trigger full manual calibration from another terminal:
+   .\.venv\Scripts\python.exe scripts\send_command.py RUN_FULL_RECAL
+
+3) Follow calibration clicks:
+   - Click 4 table corners in camera image (clockwise)
+   - Click 4 projector target points (clockwise)
+   - Press Enter to confirm each stage
+
+4) Calibration file is saved to:
+   configs\calibration.yaml
+
+5) Optional quick recalibration check (3-ball fiducial):
+   - Place 3 balls at table center in row pattern
+   - Trigger:
+     .\.venv\Scripts\python.exe scripts\send_command.py RUN_QUICK_RECAL
+
+------------------------------------------------------------
+PART 4: Daily Startup (Normal Use)
+------------------------------------------------------------
+
+Option A (recommended): start CV + Unreal together
+1) .\scripts\run_all_unreal.ps1
+
+Option B (manual two windows)
+1) Window 1:
+   powershell -ExecutionPolicy Bypass -File .\scripts\run_cv.ps1
+2) Window 2:
+   .\scripts\run_unreal.ps1
+
+------------------------------------------------------------
+PART 5: Runtime Commands (No code changes)
+------------------------------------------------------------
+
+Change theme:
+.\.venv\Scripts\python.exe scripts\send_command.py SET_THEME --payload '{"theme":"galaxy"}'
+
+Set quality profile:
+.\.venv\Scripts\python.exe scripts\send_command.py SET_PROFILE --payload '{"profile":"HIGH"}'
+.\.venv\Scripts\python.exe scripts\send_command.py SET_PROFILE --payload '{"profile":"MEDIUM"}'
+.\.venv\Scripts\python.exe scripts\send_command.py SET_PROFILE --payload '{"profile":"LOW"}'
+
+Toggle aim assist:
+.\.venv\Scripts\python.exe scripts\send_command.py TOGGLE_AIM_ASSIST
+
+Quick recalibration:
+.\.venv\Scripts\python.exe scripts\send_command.py RUN_QUICK_RECAL
+
+Full recalibration:
+.\.venv\Scripts\python.exe scripts\send_command.py RUN_FULL_RECAL
+
+------------------------------------------------------------
+PART 6: Useful Debug Keys (CV preview window)
+------------------------------------------------------------
+
+F1 (or D): show/hide debug tuner
+S: save tuned config
+L: reload config
+Q or Esc: quit
+
+------------------------------------------------------------
+PART 7: If Something Looks Wrong
+------------------------------------------------------------
+
+1) If cue/ball overlays drift from real table:
+   - Run quick recal first.
+   - If still off, run full recal.
+
+2) If Unreal visuals are not reacting:
+   - Ensure CV is running.
+   - Ensure AARPoolVisualizerActor is in the active level.
+   - Ensure ThemeParameterCollection is assigned.
+
+3) If performance drops:
+   - Switch to MEDIUM or LOW profile using SET_PROFILE command.
+
+4) If CV exits with "failed to open camera/video source":
+   - Find camera indices:
+     .\.venv\Scripts\python.exe scripts\list_cameras.py --max-index 10
+   - Start with explicit source:
+     powershell -ExecutionPolicy Bypass -File .\scripts\run_all_unreal.ps1 -Source 1
+5) If preview is extremely stretched/skewed:
+   - Delete bad calibration file:
+     Remove-Item .\configs\calibration.yaml -ErrorAction SilentlyContinue
+   - Restart CV and run full manual calibration:
+     powershell -ExecutionPolicy Bypass -File .\scripts\run_cv.ps1
+     .\.venv\Scripts\python.exe scripts\send_command.py RUN_FULL_RECAL
+   - Confirm table aspect config in configs/default.yaml:
+     table.width_mm: 2540 and table.height_mm: 1270
+
+
+Done.
+

@@ -1,0 +1,22 @@
+__pycache__/
+*.pyc
+.venv/
+logs/*.jsonl
+*.log
+ar_pool_table.egg-info/
+
+# Unreal generated
+renderer_unreal/.vs/
+renderer_unreal/Binaries/
+renderer_unreal/DerivedDataCache/
+renderer_unreal/Intermediate/
+renderer_unreal/Saved/
+configs/calibration.backup_*
+logs/*
+!logs/.gitkeep
+renderer_unreal/Plugins/ARPoolBridge/Intermediate/
+renderer_unreal/Plugins/ARPoolBridge/Binaries/
+renderer_unreal/*.sln
+renderer_unreal/.vsconfig
+configs/calibration.yaml
+configs/calibration.bad_*.yaml

@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ControlCommand",
+  "type": "object",
+  "required": ["command", "timestamp_ms"],
+  "properties": {
+    "command": {
+      "type": "string",
+      "enum": [
+        "SET_THEME",
+        "SET_PROFILE",
+        "TOGGLE_AIM_ASSIST",
+        "RUN_QUICK_RECAL",
+        "RUN_FULL_RECAL",
+        "SAVE_CONFIG",
+        "LOAD_CONFIG",
+        "TOGGLE_DEBUG"
+      ]
+    },
+    "timestamp_ms": {"type": "number"},
+    "payload": {"type": "object"}
+  },
+  "additionalProperties": false
+}

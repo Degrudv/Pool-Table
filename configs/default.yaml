@@ -1,0 +1,142 @@
+﻿system:
+  app_name: ar_pool_table
+  state_stream_host: 127.0.0.1
+  state_stream_port: 5005
+  control_stream_host: 127.0.0.1
+  control_stream_port: 5006
+  log_file: logs/runtime.jsonl
+  max_fps: 60
+
+camera:
+  source: 0
+  width: 1920
+  height: 1080
+  fps: 60
+  undistort: true
+  auto_scan_on_fail: true
+  max_camera_scan_index: 5
+  camera_matrix: []
+  dist_coeffs: []
+
+projector:
+  width: 1920
+  height: 1080
+  fullscreen: true
+  monitor_index: 1
+
+table:
+  width_mm: 2540
+  height_mm: 1270
+  processing_width_px: 1920
+  pocket_radius_px: 34
+  cushion_inset_px: 12
+
+calibration:
+  file: configs/calibration.yaml
+  manual:
+    enabled: true
+  fiducial:
+    pattern: row3
+    spacing_mm: 57.15
+    triangle_side_mm: 57.15
+    max_match_distance_px: 42
+  drift:
+    max_rmse_px: 7.5
+    debounce_frames: 45
+
+detection:
+  illumination:
+    clahe_clip: 2.5
+    clahe_grid: 8
+  table:
+    canny_low: 50
+    canny_high: 140
+    hough_threshold: 90
+    min_line_length: 300
+    max_line_gap: 20
+    angle_tolerance_deg: 20
+  balls:
+    hough_dp: 1.2
+    hough_min_dist: 24
+    hough_param1: 100
+    hough_param2: 18
+    min_radius: 8
+    max_radius: 24
+    min_circularity: 0.65
+    min_confidence: 0.25
+  cue:
+    roi_size_px: 190
+    threshold: 35
+    min_line_length: 60
+    max_line_gap: 12
+    cue_ball_proximity_px: 220
+  motion:
+    binary_threshold: 20
+    moving_ratio_threshold: 0.0025
+    settle_ratio_threshold: 0.0014
+
+tracking:
+  max_disappeared_frames: 24
+  max_match_distance_px: 62
+  process_noise: 0.6
+  measurement_noise: 5.0
+  velocity_alpha: 0.65
+
+prediction:
+  max_bounces: 3
+  max_length_px: 4000
+  rail_padding_px: 18
+
+menu:
+  no_motion_seconds: 2.5
+  hover_seconds: 1.2
+  icon_regions:
+    theme: [0.03, 0.05, 0.11, 0.11]
+    aim: [0.13, 0.05, 0.21, 0.11]
+    quick_recal: [0.23, 0.05, 0.31, 0.11]
+    full_cal: [0.33, 0.05, 0.41, 0.11]
+
+renderer:
+  default_theme: water
+  default_profile: HIGH
+  theme_cycle:
+    - water
+    - neon_grid
+    - galaxy
+    - lava
+    - cyberpunk
+    - blueprint
+    - ice
+    - classic_felt
+
+debug:
+  enabled: true
+  hotkey: F1
+  overlays:
+    table_boundary: true
+    balls: true
+    cue_line: true
+    trajectory: true
+    pocket_zones: false
+    homography_metrics: true
+
+performance_profiles:
+  HIGH:
+    cv_scale: 1.0
+    cv_fps_cap: 60
+    trail_length: 1.0
+    particle_budget: 1.0
+    shader_quality: 1.0
+  MEDIUM:
+    cv_scale: 0.75
+    cv_fps_cap: 45
+    trail_length: 0.65
+    particle_budget: 0.65
+    shader_quality: 0.7
+  LOW:
+    cv_scale: 0.6
+    cv_fps_cap: 30
+    trail_length: 0.35
+    particle_budget: 0.35
+    shader_quality: 0.45
+

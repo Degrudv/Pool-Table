@@ -1,0 +1,146 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PoolState",
+  "type": "object",
+  "required": ["version", "timestamp_ms", "state", "table", "balls", "events", "profile"],
+  "properties": {
+    "version": {"type": "string"},
+    "timestamp_ms": {"type": "number"},
+    "state": {
+      "type": "string",
+      "enum": ["IDLE", "AIMING", "SHOT_IN_PROGRESS", "SETTLE", "MENU_CALIBRATION"]
+    },
+    "calibration": {
+      "type": "object",
+      "properties": {
+        "valid": {"type": "boolean"},
+        "rmse_px": {"type": "number"},
+        "needs_recalibration": {"type": "boolean"}
+      },
+      "additionalProperties": true
+    },
+    "table": {
+      "type": "object",
+      "required": ["corners", "size_px", "pockets"],
+      "properties": {
+        "corners": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {"type": "number"}
+          }
+        },
+        "size_px": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "number"}
+        },
+        "pockets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "x", "y", "r"],
+            "properties": {
+              "id": {"type": "string"},
+              "x": {"type": "number"},
+              "y": {"type": "number"},
+              "r": {"type": "number"}
+            }
+          }
+        }
+      }
+    },
+    "balls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "x", "y", "vx", "vy", "r", "confidence"],
+        "properties": {
+          "id": {"type": "integer"},
+          "label": {"type": "string"},
+          "x": {"type": "number"},
+          "y": {"type": "number"},
+          "vx": {"type": "number"},
+          "vy": {"type": "number"},
+          "r": {"type": "number"},
+          "confidence": {"type": "number"}
+        }
+      }
+    },
+    "cue": {
+      "type": "object",
+      "properties": {
+        "detected": {"type": "boolean"},
+        "line": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": {"type": "number"}
+        },
+        "tip": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": {"type": "number"}
+        },
+        "confidence": {"type": "number"}
+      },
+      "additionalProperties": true
+    },
+    "prediction": {
+      "type": "object",
+      "properties": {
+        "segments": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {"type": "number"}
+          }
+        },
+        "first_collision": {
+          "anyOf": [
+            {"type": "null"},
+            {
+              "type": "object",
+              "required": ["ball_id", "x", "y"],
+              "properties": {
+                "ball_id": {"type": "integer"},
+                "x": {"type": "number"},
+                "y": {"type": "number"}
+              }
+            }
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["type", "timestamp_ms"],
+        "properties": {
+          "type": {"type": "string"},
+          "timestamp_ms": {"type": "number"},
+          "payload": {"type": "object"}
+        }
+      }
+    },
+    "profile": {
+      "type": "string",
+      "enum": ["HIGH", "MEDIUM", "LOW"]
+    },
+    "debug": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}

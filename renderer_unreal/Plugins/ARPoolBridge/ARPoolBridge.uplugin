@@ -1,0 +1,23 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.0",
+  "FriendlyName": "AR Pool Bridge",
+  "Description": "UDP JSON bridge for AR Pool CV state and Unreal visual systems.",
+  "Category": "AR",
+  "CreatedBy": "Codex",
+  "CanContainContent": true,
+  "Plugins": [
+    {
+      "Name": "Niagara",
+      "Enabled": true
+    }
+  ],
+  "Modules": [
+    {
+      "Name": "ARPoolBridge",
+      "Type": "Runtime",
+      "LoadingPhase": "Default"
+    }
+  ]
+}
